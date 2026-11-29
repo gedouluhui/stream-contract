@@ -57,7 +57,18 @@ def main(argv=None):
         text = json.dumps(report, ensure_ascii=True, indent=2, allow_nan=False) + '\n'
         if args.output:
             _write(args.output, text, args.force)
-        print(text, end='')
+        try:
+            print(text, end='', flush=True)
+        except OSError:
+            # Avoid a second failed flush changing the exit code at shutdown.
+            stdout_fd = sys.stdout.fileno()
+            devnull = os.open(os.devnull, os.O_WRONLY)
+            if devnull != stdout_fd:
+                try:
+                    os.dup2(devnull, stdout_fd)
+                finally:
+                    os.close(devnull)
+            raise
         return code
     except (OSError, ValueError, TypeError, RecursionError) as exc:
         detail = str(exc).encode('ascii', 'backslashreplace').decode('ascii')
