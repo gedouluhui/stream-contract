@@ -46,5 +46,22 @@ class CliTests(unittest.TestCase):
             self.assertEqual(r.returncode,2)
             self.assertEqual(p.read_bytes(),b'data: x\n\n')
 
+    def test_closed_stdout_is_a_controlled_operational_error(self):
+        script=(
+            'import os,runpy,sys; '
+            'os.close(sys.stdout.fileno()); '
+            "sys.argv=['streamcontract','demo']; "
+            "runpy.run_module('streamcontract',run_name='__main__')"
+        )
+        env=os.environ.copy();env['PYTHONPATH']=str(ROOT/'src')
+        r=subprocess.run([sys.executable,'-c',script],cwd=ROOT,env=env,
+                         capture_output=True,text=True,encoding='utf-8',
+                         errors='replace',timeout=30)
+        self.assertEqual(r.returncode,2,r.stderr)
+        self.assertEqual(r.stdout,'')
+        self.assertIn('streamcontract:',r.stderr)
+        self.assertNotIn('Traceback',r.stderr)
+        self.assertNotIn('Exception ignored',r.stderr)
+
 if __name__=='__main__':
     unittest.main()
