@@ -4,6 +4,11 @@
 
 ## Unreleased
 
+- Add `audit_async` with the same partition plans, budgets, typed result normalization, report schema, and replayable `chunk_sizes` as `audit`; safe to await in an existing event loop.
+- Close async chunk iterators and resource-owning adapters deterministically after every case, including failures and cancellation; finish in-flight cleanup despite repeated cancellation and report exceptions by class name only.
+- Prove sync/async parity and broken-control behavior, including Unicode replay, running-loop invocation, budgets, normalization, lifecycle hooks, and cancellation.
+- Add a runnable async parity example, bilingual documentation, and `v*` tag CI coverage.
+
 ## 0.1.3 — 2026-11-28
 
 - Aggregate Chat text deltas in linear time while preserving choice order and finish checks.

@@ -45,7 +45,29 @@ if failure is not None:
 
 The report includes the exact chunk sizes, expected result, actual result or exception class, number of tested cases and whether all **single cuts** were exercised. It stops at the first failure.
 
-Whole-stream and one-byte chunks are tested first, followed by single cuts and deterministic irregular partitions within the case budget. This is **not** exhaustive testing of the exponentially many possible partitions. Empty chunks, timing, backpressure, reconnects and socket cancellation are not modeled. A pass covers only the supplied fixture and tested partitions.
+Whole-stream and one-byte chunks are tested first, followed by single cuts and deterministic irregular partitions within the case budget. This is **not** exhaustive testing of the exponentially many possible partitions. Empty chunks, timing, backpressure, reconnects and transport/socket cancellation are not modeled. Cancelling the audit task itself triggers deterministic local cleanup. A pass covers only the supplied fixture and tested partitions.
+
+## Async adapters
+
+Use `audit_async` inside an existing event loop; it never creates or closes the loop. The adapter receives an async iterable of byte chunks and may return a JSON-compatible result directly or an awaitable:
+
+```python
+from streamcontract import audit_async, parse_sse, replay_chunks
+
+async def client(chunks):
+    return parse_sse([chunk async for chunk in chunks])
+
+report = await audit_async(wire, client, expected)
+failure = report["first_failure"]
+if failure is not None:
+    chunks = replay_chunks(wire, failure["chunk_sizes"])
+```
+
+The report schema, partition order, case budget, typed expected-result normalization and failure format are identical to `audit`. The same failure can be replayed with `replay_chunks`; a broken async adapter should produce the same counterexample as its synchronous equivalent. Adapter and result-normalization exceptions are recorded by class name only, never by message or traceback.
+
+After **each case**, StreamContract closes the supplied async chunk iterator, then calls the adapter callable's `aclose()` hook (preferred) or `close()` hook. Awaitable close hooks are awaited. Cleanup also runs when the adapter raises or the audit task is cancelled; repeated cancellation cannot interrupt an in-flight adapter close. Cleanup exceptions become named failing cases unless an earlier client/normalization failure already identifies the cause. Cancellation still propagates as `CancelledError` after cleanup. Resource-owning adapters must terminate; StreamContract does not add timeouts or sandbox trusted code.
+
+Run the offline async example with `python scripts/example_async.py`. It checks exact sync/async parity for both a correct Chat collector and an intentionally broken per-chunk UTF-8 decoder, and verifies adapter close counts.
 
 ## What is supported?
 
@@ -74,11 +96,13 @@ No API request, OpenAI client initialization or credential lookup is performed b
 ```sh
 python -m pip install --upgrade build setuptools wheel
 python scripts/verify.py
+python scripts/example_async.py
+python scripts/check_docs.py
 python -m build --no-isolation
-python scripts/check_sdist.py dist/streamcontract-0.1.3.tar.gz
+python scripts/check_sdist.py dist/streamcontract-0.1.4.tar.gz
 ```
 
-Tests cover known SSE cases at every single cut, byte-at-a-time Unicode, incomplete endings, wrong types, budgets, multiple choices, unsupported tools, always-empty clients, replay, CLI exit codes and overwrite protection. Python 3.10+ syntax; local execution verified on Python 3.12.3. Optional SDK comparison is separate from the dependency-free suite. See [current v0.1.3 validation](docs/validation-v0.1.3.md).
+Tests cover known SSE cases at every single cut, byte-at-a-time Unicode, incomplete endings, wrong types, budgets, multiple choices, unsupported tools, always-empty clients, replay, CLI exit codes and overwrite protection. Async coverage proves report parity, running-loop support, replayable broken controls, named exceptions, adapter/iterator cleanup and repeated-cancellation safety. Python 3.10+ syntax; local execution verified on Python 3.12.3. Optional SDK comparison is separate from the dependency-free suite. See [current v0.1.3 validation](docs/validation-v0.1.3.md).
 
 For full provider API acceptance, use established tools such as [Open Responses acceptance tests](https://www.openresponses.org/compliance). For routing/translation use the appropriate gateway or SDK. StreamContract focuses on a small, explainable client fixture and counterexample, not replacing those projects.
 
@@ -87,6 +111,8 @@ Contributions: provide a minimal public/synthetic wire fixture, independent expe
 ## 中文简介
 
 离线测试流式客户端是否错误依赖字节分块边界，输出可重放的失败切分。必须提供独立期望值，不能用“各次都一样”自证正确；首版只处理 SSE 和有限的 Chat 文本协议，不调用模型、不执行工具调用。
+
+`audit_async` 可在已有事件循环内 `await`，不会创建或关闭事件循环。适配器接收字节块的异步迭代器，可直接返回 JSON 结果或返回 awaitable；报告结构、分块方案、预算、类型化期望值归一化和失败格式均与 `audit` 完全相同。每个用例结束后先关闭异步块迭代器，再优先调用适配器的 `aclose()`（否则调用 `close()`）。适配器异常、结果归一化异常、取消审计任务及清理期间重复取消均有确定性处理；异常只记录类名，不记录消息或 traceback，取消在清理完成后继续传播。运行 `python scripts/example_async.py` 可验证同步/异步正确收集器与故意损坏的分块 UTF-8 解码器报告完全一致，并核对关闭次数。
 
 ## License
 
@@ -121,4 +147,4 @@ Evidence covers known SSE cases at every single cut, byte-at-a-time Unicode, inc
 Version 0.1.4 supports Python 3.10+ and has no runtime dependencies. Local execution was verified on Python 3.12.3. The documented route is a source checkout; this README does not claim a PyPI release. Maintenance is best-effort with no SLA.
 
 ### Limitations
-The audit is bounded to 65,536 input bytes and 512 cases by default. Timing, backpressure, reconnects, socket cancellation, tool calls, refusals, named events, and Responses API streams are not modeled. Adapters are trusted executable code.
+The audit is bounded to 65,536 input bytes and 512 cases by default. Timing, backpressure, reconnects, transport/socket cancellation, tool calls, refusals, named events, and Responses API streams are not modeled. Cancelling an audit task does clean up local adapters. Adapters are trusted executable code and must terminate.

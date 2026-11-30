@@ -7,6 +7,7 @@ import tarfile
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = ('LICENSE', 'README.md', 'pyproject.toml', 'MANIFEST.in',
             'scripts/verify.py', 'scripts/check_sdist.py', 'scripts/check_openai_decoder.py',
+            'scripts/example_async.py',
             'docs/demo-report.json', 'docs/openai-decoder-2.36.0.json')
 
 
