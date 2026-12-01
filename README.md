@@ -20,10 +20,25 @@ Replace `parse_sse` with your own adapter: a callable accepting an iterable of b
 
 ## Install and run
 
-From a checkout, in your own environment:
+### Install from GitHub Release
 
 ```sh
+python -m pip install "https://github.com/gedouluhui/stream-contract/releases/download/v0.2.0/streamcontract-0.2.0-py3-none-any.whl"
+```
+
+Requires Python 3.10+ and has no runtime dependencies. This command installs the wheel attached to the v0.2.0 GitHub Release. No PyPI publication is claimed.
+
+### Install from a source checkout (alternative)
+
+```sh
+git clone https://github.com/gedouluhui/stream-contract.git
+cd stream-contract
 python -m pip install .
+```
+
+Then run the offline demo and check a recorded stream:
+
+```sh
 python -m streamcontract demo --json demo-report.json
 python -m streamcontract check response.sse --json check-report.json
 ```
@@ -99,10 +114,10 @@ python scripts/verify.py
 python scripts/example_async.py
 python scripts/check_docs.py
 python -m build --no-isolation
-python scripts/check_sdist.py dist/streamcontract-0.1.4.tar.gz
+python scripts/check_sdist.py dist/streamcontract-0.2.0.tar.gz
 ```
 
-Tests cover known SSE cases at every single cut, byte-at-a-time Unicode, incomplete endings, wrong types, budgets, multiple choices, unsupported tools, always-empty clients, replay, CLI exit codes and overwrite protection. Async coverage proves report parity, running-loop support, replayable broken controls, named exceptions, adapter/iterator cleanup and repeated-cancellation safety. Python 3.10+ syntax; local execution verified on Python 3.12.3. Optional SDK comparison is separate from the dependency-free suite. See [current v0.1.3 validation](docs/validation-v0.1.3.md).
+Tests cover known SSE cases at every single cut, byte-at-a-time Unicode, incomplete endings, wrong types, budgets, multiple choices, unsupported tools, always-empty clients, replay, CLI exit codes and overwrite protection. Async coverage proves report parity, running-loop support, replayable broken controls, named exceptions, adapter/iterator cleanup and repeated-cancellation safety. Python 3.10+ syntax; local execution verified on Python 3.12.3. Optional SDK comparison is separate from the dependency-free suite. See [historical v0.1.3 validation evidence](docs/validation-v0.1.3.md).
 
 For full provider API acceptance, use established tools such as [Open Responses acceptance tests](https://www.openresponses.org/compliance). For routing/translation use the appropriate gateway or SDK. StreamContract focuses on a small, explainable client fixture and counterexample, not replacing those projects.
 
@@ -144,7 +159,7 @@ Expected: The missing input is rejected with exit 2 and no success is claimed.
 Evidence covers known SSE cases at every single cut, byte-at-a-time Unicode, incomplete endings, wrong types, budgets, multiple choices, replay, CLI exit codes, and an optional versioned SDK comparison. A pass covers only the supplied fixture and tested partitions, not all exponentially many partitions or live transport behavior.
 
 ### Support status
-Version 0.1.4 supports Python 3.10+ and has no runtime dependencies. Local execution was verified on Python 3.12.3. The documented route is a source checkout; this README does not claim a PyPI release. Maintenance is best-effort with no SLA.
+Version 0.2.0 supports Python 3.10+ and has no runtime dependencies. Local execution was verified on Python 3.12.3. Install from the GitHub Release wheel or use the documented source-checkout alternative; this README does not claim a PyPI release. Maintenance is best-effort with no SLA.
 
 ### Limitations
 The audit is bounded to 65,536 input bytes and 512 cases by default. Timing, backpressure, reconnects, transport/socket cancellation, tool calls, refusals, named events, and Responses API streams are not modeled. Cancelling an audit task does clean up local adapters. Adapters are trusted executable code and must terminate.

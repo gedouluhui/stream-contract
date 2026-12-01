@@ -8,7 +8,20 @@
 通过显式 SSE 期望值和可重放的失败切分，测试流式客户端是否错误依赖网络分块边界。
 
 ### 安装
+
+#### 从 GitHub Release 安装
+
 ```sh
+python -m pip install "https://github.com/gedouluhui/stream-contract/releases/download/v0.2.0/streamcontract-0.2.0-py3-none-any.whl"
+```
+
+要求 Python 3.10+，无运行时依赖。该命令安装 v0.2.0 GitHub Release 所附带的 wheel；不声称已发布到 PyPI。
+
+#### 从源码检出安装（备选方式）
+
+```sh
+git clone https://github.com/gedouluhui/stream-contract.git
+cd stream-contract
 python -m pip install .
 ```
 
@@ -39,7 +52,7 @@ python scripts/example_async.py
 证据覆盖已知 SSE 用例的每个单一切分、逐字节 Unicode、不完整结尾、错误类型、预算、多 choice、重放、CLI 退出码，以及可选的固定版本 SDK 对比。异步测试还覆盖同步/异步报告一致性、已有事件循环、可重放的损坏控制、仅含类名的异常、适配器/迭代器清理和重复取消安全。通过只覆盖提供的 fixture 和被测试切分，不覆盖指数级所有切分或真实传输行为。
 
 ### 支持状态
-版本 0.1.4 支持 Python 3.10+，无运行时依赖。本地执行验证环境为 Python 3.12.3。文档路径是源码检出；本 README 不声称已发布到 PyPI。维护为尽力而为，不提供 SLA。
+版本 0.2.0 支持 Python 3.10+，无运行时依赖。本地执行验证环境为 Python 3.12.3。可从 GitHub Release wheel 安装，也可使用文档中的源码检出方式；本 README 不声称已发布到 PyPI。维护为尽力而为，不提供 SLA。
 
 ### 限制
 审计默认最多 65,536 字节输入和 512 个用例。不建模计时、背压、重连、传输/套接字取消、工具调用、拒绝、命名事件或 Responses API 流；取消审计任务会清理本地适配器。适配器是受信任的可执行代码，必须能够终止。
