@@ -2,9 +2,9 @@
 import argparse
 import json
 import os
-from pathlib import Path
 import sys
 import tempfile
+from pathlib import Path
 
 from .chat import collect_chat
 from .demo import demo_report

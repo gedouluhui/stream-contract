@@ -1,5 +1,6 @@
 """Synthetic positive fixture and an intentionally broken negative control."""
 import json
+
 from .audit import audit
 from .chat import collect_chat
 

@@ -1,12 +1,13 @@
 """Verify source-archive reproducibility assets without extracting package code."""
 import argparse
-from pathlib import Path, PurePosixPath
 import sys
 import tarfile
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = ('LICENSE', 'README.md', 'pyproject.toml', 'MANIFEST.in',
             'scripts/verify.py', 'scripts/check_sdist.py', 'scripts/check_openai_decoder.py',
+            'scripts/example_async.py',
             'docs/demo-report.json', 'docs/openai-decoder-2.36.0.json')
 
 

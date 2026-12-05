@@ -1,4 +1,5 @@
 import unittest
+
 try:
     from streamcontract.sse import parse_sse
 except ModuleNotFoundError:
