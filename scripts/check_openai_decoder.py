@@ -4,8 +4,8 @@ Uses an internal SDK decoder API, so report the exact installed version.
 Differences from WHATWG SSE are observations, not claims about live APIs.
 """
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
 from streamcontract import audit, parse_sse
@@ -24,7 +24,7 @@ def main():
                 for e in SSEDecoder().iter_bytes(iter(chunks))]
 
     expected = [{'event': 'message', 'data': 'snow: 雪', 'id': ''}]
-    normal = 'data: snow: 雪\r\n\r\n'.encode('utf-8')
+    normal = 'data: snow: 雪\r\n\r\n'.encode()
     results = []
     for name, wire in [('unicode_crlf', normal), ('leading_utf8_bom', b'\xef\xbb\xbf' + normal)]:
         results.append({'case': name, 'wire_hex': wire.hex(),

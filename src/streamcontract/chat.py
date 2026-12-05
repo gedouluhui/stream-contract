@@ -1,7 +1,7 @@
 """Deliberately narrow Chat Completions TEXT profile, not full API compliance."""
 from .jsonutil import loads
-from .sse import parse_sse
 from .numbers import parse_float, parse_integer
+from .sse import parse_sse
 
 
 def _reject_constant(_):
@@ -9,7 +9,8 @@ def _reject_constant(_):
 
 
 def collect_chat(chunks) -> dict:
-    choices, usage = {}, None
+    choices: dict = {}
+    usage = None
     done = False
 
     def result(status, diagnostic=None):

@@ -1,9 +1,10 @@
 """Deterministic partition audits against an explicit, independent JSON oracle."""
-from collections.abc import Callable, Iterable
 import asyncio
 import inspect
 import json
 import math
+from collections.abc import Callable, Iterable
+
 from .numbers import check_integer
 
 

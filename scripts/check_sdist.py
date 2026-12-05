@@ -1,8 +1,8 @@
 """Verify source-archive reproducibility assets without extracting package code."""
 import argparse
-from pathlib import Path, PurePosixPath
 import sys
 import tarfile
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = ('LICENSE', 'README.md', 'pyproject.toml', 'MANIFEST.in',

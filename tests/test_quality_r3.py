@@ -1,8 +1,9 @@
 """Review regressions: complete must mean supported terminal semantics."""
 import json
-from pathlib import Path
 import unittest
+from pathlib import Path
 from unittest.mock import patch
+
 try:
     import tomllib
 except ImportError:
@@ -10,7 +11,6 @@ except ImportError:
 
 import streamcontract
 from streamcontract import audit, collect_chat
-
 
 ROOT = Path(__file__).resolve().parents[1]
 

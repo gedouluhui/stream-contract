@@ -1,5 +1,6 @@
 import json
 import unittest
+
 try:
     from streamcontract.chat import collect_chat
 except ModuleNotFoundError:

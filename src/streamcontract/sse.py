@@ -12,7 +12,9 @@ def parse_sse(chunks: Iterable[bytes], *, max_bytes: int = 1048576,
         if type(limit) is not int or limit < 1:
             raise ValueError(f'{name} must be a positive integer')
     decoder = codecs.getincrementaldecoder('utf-8-sig')(errors='replace')
-    events, line, data = [], [], []
+    events: list[dict] = []
+    line: list[str] = []
+    data: list[str] = []
     event_type, last_id = '', ''
     consumed = data_chars = 0
     previous_cr = False

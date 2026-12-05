@@ -26,7 +26,7 @@ def complete(events):
 def partitions(data, rng):
     cuts = sorted(rng.sample(range(1, len(data)), min(len(data) - 1, rng.randint(1, 20))))
     points = [0, *cuts, len(data)]
-    return [data[a:b] for a, b in zip(points, points[1:])]
+    return [data[a:b] for a, b in zip(points, points[1:], strict=False)]
 
 
 class MicroDeltaTests(unittest.TestCase):

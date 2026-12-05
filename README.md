@@ -1,6 +1,10 @@
 # StreamContract
 
 [![CI](https://github.com/gedouluhui/stream-contract/actions/workflows/ci.yml/badge.svg)](https://github.com/gedouluhui/stream-contract/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/tag/gedouluhui/stream-contract?label=release&sort=semver)](https://github.com/gedouluhui/stream-contract/releases)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://github.com/gedouluhui/stream-contract/blob/main/pyproject.toml)
+[![License](https://img.shields.io/github/license/gedouluhui/stream-contract)](LICENSE)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/gedouluhui/stream-contract/badge)](https://securityscorecards.dev/viewer/?uri=github.com/gedouluhui/stream-contract)
 
 **A network chunk is not an SSE event. Test what your client assumes.**
 

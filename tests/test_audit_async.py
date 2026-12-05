@@ -149,21 +149,21 @@ class AuditAsyncTests(unittest.IsolatedAsyncioTestCase):
                 adapter = Adapter(error=error)
                 received = []
 
-                async def stream(chunks):
+                async def stream(chunks, _adapter=adapter):
                     try:
                         async for chunk in chunks:
                             yield chunk
                     finally:
-                        adapter.events.append(('stream-close',))
+                        _adapter.events.append(('stream-close',))
 
-                async def client(chunks):
-                    received.append(chunks)
+                async def client(chunks, _received=received, _error=error):
+                    _received.append(chunks)
                     values = []
                     async with contextlib.aclosing(stream(chunks)) as events:
                         async for chunk in events:
                             values.append(chunk)
-                            if error is not None:
-                                raise error
+                            if _error is not None:
+                                raise _error
                     return parse_sse(values)
 
                 client.aclose = adapter.aclose

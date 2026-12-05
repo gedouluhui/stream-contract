@@ -1,4 +1,5 @@
 import unittest
+
 try:
     from streamcontract.audit import audit, replay_chunks
     from streamcontract.sse import parse_sse

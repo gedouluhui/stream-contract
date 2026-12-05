@@ -1,8 +1,8 @@
 """Run the local contract suite without installing into the global environment."""
-from pathlib import Path
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 env = os.environ.copy()

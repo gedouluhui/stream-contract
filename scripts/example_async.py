@@ -5,7 +5,6 @@ import json
 from streamcontract import audit, audit_async, collect_chat
 from streamcontract.demo import demo_wire
 
-
 EXPECTED = {
     'status': 'complete',
     'choices': [{'index': 0, 'text': 'Hello 雪', 'finish_reason': 'stop'}],
