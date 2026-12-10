@@ -29,6 +29,37 @@ def _write(path, text, overwrite):
             os.unlink(tmp)
 
 
+def _summarize(report):
+    """Two lines a human can act on, instead of the full evidence tree.
+
+    The JSON report is the product; it is also several hundred lines because it records
+    every chunk size it tried. This view keeps the verdict and the first divergence.
+    """
+    reference = report['reference']
+    broken = report['broken_control']
+    lines = [
+        'reference: {status}, {checked} cases, {cuts} single cuts, {mode}'.format(
+            status=reference['status'], checked=reference['checked'],
+            cuts=reference['available_single_cuts'],
+            mode='exhaustive' if reference['exhaustive_single_cuts'] else 'partial'),
+    ]
+    failure = broken.get('first_failure') or {}
+    detail = ''
+    expected = (failure.get('expected') or {}).get('choices') or []
+    actual = (failure.get('actual') or {}).get('choices') or []
+    if expected and actual:
+        left = expected[0].get('text')
+        right = actual[0].get('text')
+        detail = f'; text {left!r} became {right!r}'
+    lines.append('broken:    {status} after {checked} cases{cuts}{detail}'.format(
+        status=broken['status'], checked=broken['checked'],
+        cuts='' if broken['exhaustive_single_cuts'] else ', cuts not exhausted',
+        detail=detail))
+    text = '\n'.join(lines) + '\n'
+    # The CLI keeps stdout ASCII-safe on terminals that are not UTF-8.
+    return text.encode('ascii', 'backslashreplace').decode('ascii')
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description='Offline SSE and LLM text-client boundary checks. No network calls.')
     sub = p.add_subparsers(dest='command', required=True)
@@ -38,6 +69,8 @@ def main(argv=None):
     for item in (demo, check):
         item.add_argument('--json', dest='output')
         item.add_argument('--force', action='store_true')
+        item.add_argument('--summary', action='store_true',
+                          help='print a two-line verdict instead of the full report')
     args = p.parse_args(argv)
     try:
         if args.output and Path(args.output).exists() and not args.force:
@@ -58,7 +91,7 @@ def main(argv=None):
         if args.output:
             _write(args.output, text, args.force)
         try:
-            print(text, end='', flush=True)
+            print(_summarize(report) if args.summary else text, end='', flush=True)
         except OSError:
             # Avoid a second failed flush changing the exit code at shutdown.
             stdout_fd = sys.stdout.fileno()

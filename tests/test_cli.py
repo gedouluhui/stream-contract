@@ -29,6 +29,25 @@ class CliTests(unittest.TestCase):
             self.assertEqual(Path(d,'result.json').read_bytes(),before)
             self.assertEqual(run(['demo','--json','result.json','--force'],d).returncode,0)
 
+    def test_summary_is_two_ascii_lines_and_keeps_the_verdict(self):
+        with tempfile.TemporaryDirectory() as d:
+            full = run(['demo'], d)
+            short = run(['demo', '--summary'], d)
+            self.assertEqual(short.returncode, full.returncode)
+            self.assertEqual(short.stderr, '')
+            lines = short.stdout.strip().splitlines()
+            self.assertEqual(len(lines), 2, short.stdout)
+            self.assertTrue(lines[0].startswith('reference: pass'))
+            self.assertTrue(lines[1].startswith('broken:    fail'))
+            # The card and any non-UTF-8 terminal must both survive this.
+            short.stdout.encode('ascii')
+            # The summary must not replace the report: --json still writes the full tree.
+            both = run(['demo', '--summary', '--json', 'r.json'], d)
+            self.assertEqual(both.returncode, 0)
+            self.assertEqual(both.stdout.strip().splitlines()[0][:9], 'reference')
+            written = json.loads(Path(d, 'r.json').read_text(encoding='utf-8'))
+            self.assertEqual(written['reference']['status'], 'pass')
+
     def test_check_success_incomplete_and_invalid(self):
         complete=b'data: {"object":"chat.completion.chunk","choices":[{"index":0,"delta":{"content":"ok"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n'
         with tempfile.TemporaryDirectory() as d:
