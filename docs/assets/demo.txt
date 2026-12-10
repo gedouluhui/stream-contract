@@ -1,0 +1,5 @@
+$ streamcontract demo --summary
+reference: pass, 384 cases, 379 single cuts, exhaustive
+broken:    fail after 2 cases, cuts not exhausted; text 'Hello \u96ea' became 'Hello \ufffd\ufffd\ufffd'
+# exit 0: the reference passes; the negative control does not
+
