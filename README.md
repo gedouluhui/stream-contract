@@ -6,12 +6,11 @@
 [![License](https://img.shields.io/github/license/gedouluhui/stream-contract)](LICENSE)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/gedouluhui/stream-contract/badge)](https://securityscorecards.dev/viewer/?uri=github.com/gedouluhui/stream-contract)
 
+**A network chunk is not an SSE event. Test what your client assumes.**
 
 ![Recorded terminal session](docs/assets/demo.svg)
 
 *The demo replays a reference stream and an intentionally broken one, then re-runs each as single-cut replays. `--summary` keeps the verdict and the first divergence; the full report records every chunk size it tried. Paths shortened; every other character is the recorded output. Raw transcript: [docs/assets/demo.txt](docs/assets/demo.txt).*
-
-**A network chunk is not an SSE event. Test what your client assumes.**
 
 Offline byte-boundary tests for streaming clients, with an **explicit expected result** and a replayable failing partition. No model calls, API keys, proxies or runtime dependencies.
 
