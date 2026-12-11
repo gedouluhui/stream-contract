@@ -9,6 +9,11 @@ from pathlib import Path
 from .chat import collect_chat
 from .demo import demo_report
 
+_EXAMPLES = """examples:
+  streamcontract demo --summary
+  streamcontract check recorded.sse --summary
+"""
+
 
 def _write(path, text, overwrite):
     path = Path(path)
@@ -61,7 +66,11 @@ def _summarize(report):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description='Offline SSE and LLM text-client boundary checks. No network calls.')
+    p = argparse.ArgumentParser(
+        prog='streamcontract',
+        description='Offline SSE and LLM text-client boundary checks. No network calls.',
+        epilog=_EXAMPLES,
+        formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest='command', required=True)
     demo = sub.add_parser('demo', help='run a synthetic reference and intentionally broken control')
     check = sub.add_parser('check', help='check recorded SSE with the narrow Chat text profile')
